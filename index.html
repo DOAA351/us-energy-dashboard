@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>US Energy Ecosystem — Demand & Supply</title>
+<script>(function(){try{var s=localStorage.getItem('eco-theme');var d=s?s==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches);if(d)document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--ink:#16243A;--ink2:#44546A;--line:#E4E8F0;--bg:#FFF;--panel:#F7F9FC;--amber:#D97706;--blue:#2563EB;--green:#15803D;--red:#C62828;--purple:#6D28D9;--navy:#16324F;--chipOff:#047857;--chipBank:#1D4ED8;--chipCon:#6D28D9;--chipInd:#C2410C;--chipMed:#64748B;--cGas:#16324F;--cCoal:#8A8175;--cNuc:#D97706;--cWind:#15803D;--cSolar:#EAB308;--cHydro:#2563EB;--cStor:#C62828;--cOther:#94A3B8}
+*{box-sizing:border-box;margin:0;padding:0}body{background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans',sans-serif;font-size:14px;line-height:1.5}.wrap{max-width:1180px;margin:0 auto;padding:0 20px 60px}
+header{position:relative;border-bottom:3px solid var(--ink);padding:26px 0 0}.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;color:var(--amber);text-transform:uppercase;font-weight:600}h1{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:clamp(26px,4.5vw,42px);line-height:1.02;text-transform:uppercase;letter-spacing:.01em;margin:6px 0 4px}.sub{color:var(--ink2);font-size:13px;max-width:760px}
+.legend-row{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 10px;align-items:center}.legend-row b{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.1em;color:var(--ink2)}.chip{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:9.5px;font-weight:600;letter-spacing:.06em;padding:1px 7px;border-radius:3px;color:#fff;vertical-align:middle}.c-off{background:var(--chipOff)}.c-bank{background:var(--chipBank)}.c-con{background:var(--chipCon)}.c-ind{background:var(--chipInd)}.c-med{background:var(--chipMed)}.src{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--ink2);margin-top:8px;line-height:1.7}
+.top-toggle{display:flex;gap:0;margin:10px 0 0}.top-btn{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:18px;text-transform:uppercase;letter-spacing:.08em;padding:12px 28px 10px;border:none;cursor:pointer;border-bottom:4px solid transparent;background:none;color:var(--ink2)}.top-btn.on{color:var(--ink);border-bottom-color:var(--amber)}.top-btn:hover{color:var(--ink)}
+nav{display:flex;flex-wrap:wrap;gap:0;margin-top:0}.tab{font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:14px;text-transform:uppercase;letter-spacing:.04em;padding:9px 12px 7px;border:none;background:none;color:var(--ink2);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-3px}.tab:hover{color:var(--ink)}.tab.on{color:var(--ink);border-bottom-color:var(--amber)}
+section{display:none;padding-top:26px}section.on{display:block}.world{display:none}.world.on{display:block}
+h2{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:23px;text-transform:uppercase;letter-spacing:.02em;margin:26px 0 4px}h2:first-child{margin-top:0}.kicker{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.12em;color:var(--amber);text-transform:uppercase;font-weight:600}.lead{color:var(--ink2);max-width:860px;margin:4px 0 16px}
+.grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.g4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.card{border:1px solid var(--line);border-radius:8px;padding:16px;background:#fff}.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
+.kpi{border:1px solid var(--line);border-radius:8px;padding:14px 16px;position:relative;overflow:hidden;background:#fff}.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--amber)}.kpi .v{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:30px;line-height:1}.kpi .u{font-size:13px;color:var(--ink2);font-weight:400}.kpi .l{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink2);margin-bottom:6px}.kpi.blue::before{background:var(--blue)}.kpi.green::before{background:var(--green)}.kpi.red::before{background:var(--red)}.kpi.purple::before{background:var(--purple)}
+.block{border-radius:8px;padding:14px 16px;color:#fff}.block h4{font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}.block ul{margin-left:16px}.block li{margin:3px 0;font-size:12.5px}.b-navy{background:var(--navy)}.b-amber{background:var(--amber)}.b-blue{background:var(--blue)}.b-green{background:var(--green)}.b-red{background:var(--red)}.b-purple{background:var(--purple)}
+.note{border-left:4px solid var(--amber);background:var(--panel);padding:12px 14px;border-radius:0 8px 8px 0;margin:14px 0;font-size:13px}.note.red{border-left-color:var(--red)}.note.blue{border-left-color:var(--blue)}.note.green{border-left-color:var(--green)}
+ul.tight{margin-left:18px}ul.tight li{margin:5px 0}.chart-box{position:relative;height:300px}.chart-box.tall{height:340px}.chart-box.short{height:240px}
+.tl-row{display:grid;grid-template-columns:100px 1fr;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line)}.tl-d{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;color:var(--amber)}.tl-t{font-size:13px}.tl-t b{font-weight:600}
+.rowtab{width:100%;border-collapse:collapse;font-size:12.5px}.rowtab th{font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);text-align:left;padding:6px 8px;border-bottom:2px solid var(--ink)}.rowtab td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}.rowtab td:first-child{font-weight:600}
+.rt{border:1px solid var(--line);border-radius:8px;padding:14px 16px;border-left:4px solid var(--navy);margin-bottom:10px}.rt.fav{border-left-color:var(--green)}.rt.neg{border-left-color:var(--red)}.rt.mixed{border-left-color:var(--amber)}.rt h4{font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}.rt p{font-size:12.5px;color:var(--ink2);line-height:1.6}.pill{display:inline-block;font-size:9px;font-weight:700;padding:2px 8px;border-radius:10px;white-space:nowrap}.pill.up{background:#dcfce7;color:#166534}.pill.down{background:#fee2e2;color:#991b1b}.pill.fl{background:var(--panel);color:var(--ink2)}
+footer{margin-top:40px;border-top:3px solid var(--ink);padding-top:12px;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--ink2);line-height:1.8}
+@media(max-width:640px){.kpi .v{font-size:24px}.top-btn{padding:10px 14px;font-size:15px}.tab{font-size:11.5px;padding:8px 8px}.g2,.g3,.g4{grid-template-columns:1fr}.tl-row{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:no-preference){section.on{animation:fade .25s ease}}@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+/* ===== Dark mode ===== */
+body{transition:background .25s ease,color .25s ease}
+:root[data-theme="dark"]{--ink:#E7ECF4;--ink2:#9DB0CC;--line:#27324B;--bg:#0D1521;--panel:#161F31;--blue:#3B82F6;--green:#22C55E;--red:#EF4444;--purple:#8B5CF6}
+:root[data-theme="dark"] .card,:root[data-theme="dark"] .kpi{background:var(--panel)}
+:root[data-theme="dark"] td[style*="#dcfce7"],:root[data-theme="dark"] td[style*="#fee2e2"]{color:#10192a}
+.theme-toggle{position:absolute;top:22px;right:0;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;letter-spacing:.04em;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink2);cursor:pointer;transition:color .2s,border-color .2s,background .2s}
+.theme-toggle:hover{color:var(--ink);border-color:var(--amber)}
+@media(max-width:640px){.theme-toggle{top:16px;padding:4px 8px;font-size:10px}}
+</style></head><body><div class="wrap">
+<header>
+<button id="themeToggle" class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark mode">🌙 Dark</button>
+<div class="eyebrow">Energy Ecosystem · Demand &amp; Supply · United States</div>
+<h1>US Energy Deep Dive: Demand Meets Supply</h1>
+<div class="sub">Compiled June 2026. How much demand is growing, who asks for it, what powers the grid, what bottlenecks constrain the response, and who captures value.</div>
+<div class="legend-row"><b>SOURCES:</b><span class="chip c-off">OFFICIAL</span> EIA/FERC/PJM/ERCOT/NERC/DOE/SEC <span class="chip c-bank">BANK</span> sell-side <span class="chip c-con">CONSULTANT</span> research <span class="chip c-ind">INDUSTRY</span> trade group</div>
+<div class="top-toggle"><button class="top-btn demand on" data-world="demand">Demand</button><button class="top-btn supply" data-world="supply">Supply &amp; Value Chain</button></div>
+</header>
+
+<!-- ===== DEMAND ===== -->
+<div id="demand" class="world on">
+<nav><button class="tab on" data-t="d1">1·Regime Change</button><button class="tab" data-t="d2">2·Who &amp; Why</button><button class="tab" data-t="d3">3·Drivers</button><button class="tab" data-t="d4">4·Regional Deep Dives</button><button class="tab" data-t="d5">5·Regulation</button><button class="tab" data-t="d6">6·Market Stress</button><button class="tab" data-t="d7">7·Risks</button></nav>
+
+<section id="d1" class="on">
+<div class="kicker">The thesis</div>
+<h2>70 Years of Deceleration, 15 Flat — Then 2024</h2>
+<p class="lead">0% → ~2.3%/yr is a regime change. The first sustained re-acceleration in 70 years of data.</p>
+<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span class="kicker">Demand history + forecast</span><button id="heroToggle" onclick="toggleHeroForecast()" style="font-family:'IBM Plex Mono',monospace;font-size:11px;padding:4px 12px;border:1px solid var(--amber);border-radius:4px;background:var(--panel);cursor:pointer;color:var(--amber);font-weight:600">Show forecast → 2050</button></div><div class="chart-box tall"><canvas id="chHero"></canvas></div>
+<div class="src" style="line-height:1.9"><span style="display:inline-block;width:9px;height:9px;background:rgba(37,99,235,.35);border-radius:2px"></span> 1950–73 boom ~7%/yr &nbsp;<span style="display:inline-block;width:9px;height:9px;background:rgba(198,40,40,.35);border-radius:2px"></span> 1973–83 oil shocks &nbsp;<span style="display:inline-block;width:9px;height:9px;background:rgba(21,128,61,.35);border-radius:2px"></span> 1983–2007 ~2%/yr &nbsp;<span style="display:inline-block;width:9px;height:9px;background:rgba(100,116,139,.45);border-radius:2px"></span> <b>2007–21 flat ≈0%</b> &nbsp;<span style="display:inline-block;width:9px;height:9px;background:rgba(217,119,6,.5);border-radius:2px"></span> <b>2021+ inflection</b><br><span class="chip c-off">OFFICIAL</span> EIA 1950–2025 actual, 2026 forecast.</div></div>
+<div class="grid g4" style="margin-top:14px">
+<div class="kpi"><div class="l">2025 (record)</div><div class="v">4,193<span class="u"> TWh</span></div></div>
+<div class="kpi"><div class="l">2026 forecast</div><div class="v">4,283<span class="u"> TWh</span></div></div>
+<div class="kpi blue"><div class="l">Regime shift</div><div class="v">~0%→2.3%<span class="u">/yr</span></div></div>
+<div class="kpi purple"><div class="l">DCs % of US power</div><div class="v">4.4%→≤12%</div><div class="src"><span class="chip c-off">OFFICIAL</span> DOE 2023→2028</div></div>
+</div>
+<h2>The Story on One Slide</h2>
+<div class="grid g3">
+<div class="block b-navy"><h4>Who</h4><ul><li>Residential ~37%: stable</li><li>Commercial ~36%: DCs classified here, fastest-growing</li><li>Industrial ~26%: peaked yr 2000, reshoring</li></ul></div>
+<div class="block b-amber"><h4>What drives</h4><ul><li>#1 AI data centers (2–4× larger than EVs to 2030)</li><li>#2 Manufacturing (CHIPS fabs + Battery Belt)</li><li>#3 EVs + electrification (overtakes DCs ~2035)</li></ul></div>
+<div class="block b-blue"><h4>Where</h4><ul><li>N. Virginia/PJM · Texas/ERCOT · Atlanta/SE</li><li>Rest of country ≈ flat; MISO has surplus</li></ul></div>
+<div class="block b-purple"><h4>Regulation redirects</h4><ul><li>FERC legalized co-location (Dec-25)</li><li>TX SB6: speed + mandatory curtailment</li><li>OH tariffs killed 57% phantom demand</li></ul></div>
+<div class="block b-red"><h4>Stress visible</h4><ul><li>PJM capacity: $29→$333/MW-day</li><li>First-ever reserve shortfall (−6.6 GW)</li><li>Only 956 MW new supply bid</li></ul></div>
+<div class="block b-green"><h4>Verdict</h4><ul><li>Growth real but value segmented</li><li>IPPs: scarcity rents · Utilities: rate base</li><li>Equipment: toll booth · Flat regions: unchanged</li></ul></div>
+</div>
+</section>
+
+<section id="d2">
+<div class="kicker">Customers</div>
+<h2>Who Buys the Power — Granular Breakdown</h2>
+<div class="grid g2">
+<div class="card"><div class="chart-box"><canvas id="chMix"></canvas></div><div class="src"><span class="chip c-off">OFFICIAL</span> EIA 2025 retail sales (TWh).</div></div>
+<div class="card"><table class="rowtab"><tr><th>Class</th><th>2025</th><th>Peak</th><th>Read</th></tr>
+<tr><td>Residential</td><td>1,517</td><td>1,509 ('22)</td><td>Stable. LED/efficiency offset population. Heat pumps + home EV = slow.</td></tr>
+<tr><td>Commercial</td><td>1,474</td><td>1,434 ('24)</td><td>DCs classified here — servers = 7% of commercial electricity (2025, EIA). Breaking records yearly.</td></tr>
+<tr><td>Industrial</td><td>1,055</td><td>1,064 ('00)</td><td>Below yr-2000 peak for 25 yrs. CHIPS fabs + Battery Belt reawakening.</td></tr></table></div>
+</div>
+<h2>What Each Consumer Needs — And Why Source Matters</h2>
+<table class="rowtab"><tr><th>Consumer</th><th>Load factor</th><th>Ideal source</th><th>Why that source</th></tr>
+<tr><td>Data centers (AI)</td><td>80–82%</td><td><b>Nuclear</b> (93% CF) or <b>gas CC</b></td><td>Flat 24/7 profile demands firm generation. Nuclear matches perfectly → co-location premium. Gas = fastest buildable firm.</td></tr>
+<tr><td>Semiconductor fabs</td><td>85–90%</td><td>Nuclear or gas CC</td><td>Identical to DCs: 200–600 MW continuous, zero interruption tolerance. Competes for same grid capacity.</td></tr>
+<tr><td>Battery plants</td><td>70–80%</td><td>Gas CC + solar</td><td>Continuous but slightly flexible. Located in SE where gas dominant and cheap.</td></tr>
+<tr><td>Residential</td><td>30–40%</td><td>Gas peakers + solar midday</td><td>Peaky profile (morning/evening). Low factor = lots of idle capacity.</td></tr>
+<tr><td>Commercial offices</td><td>40–50%</td><td>Solar (daytime match)</td><td>Not driving growth — DCs within this class are.</td></tr></table>
+<div class="note">The efficiency cushion that kept demand flat is <b>spent</b>: LEDs, appliances, building codes already deployed once. For efficiency to offset new load, it would need to accelerate — and there's nothing comparable left. The Jevons paradox: AI chips get more efficient per operation, yet total consumption explodes because efficiency makes compute cheaper and demand soars.</div>
+</section>
+
+<section id="d3">
+<div class="kicker">Drivers quantified</div>
+<h2>1. Data Centers / AI — The Sprint</h2>
+<div class="grid g2">
+<div class="card"><div class="chart-box"><canvas id="chDC"></canvas></div><div class="src"><span class="chip c-bank">BANK</span> Goldman Sachs (Aterio). Demand = capacity × ~70%.</div></div>
+<div class="card"><div class="chart-box"><canvas id="chDCshare"></canvas></div><div class="src"><span class="chip c-off">OFFICIAL</span> DOE/LBNL · <span class="chip c-con">CONSULTANT</span> Gartner.</div></div>
+</div>
+<h2>2. Manufacturing Reshoring — CHIPS + IRA + Tariffs</h2>
+<div class="grid g2">
+<div class="card"><div class="chart-box short"><canvas id="chMfg"></canvas></div><div class="src"><span class="chip c-off">OFFICIAL</span> Census via BofA.</div></div>
+<div class="panel"><b>Each fab = 200–600 MW continuous, 24/7</b> — identical to a hyperscale DC. TSMC Arizona (3 fabs, ~$65B), Intel Ohio (~$20B grants), Samsung Taylor TX ($6.4B), Micron ID/NY ($6.1B). 30-yr assets: once built, demand is sunk regardless of politics. Battery Belt: Ford (TN/KY), Hyundai (GA), SK/LG (GA/TN), Toyota (NC) — hundreds of MW each.</div>
+</div>
+<h2>3. EVs — The Marathon (Overtakes DCs ~2035)</h2>
+<div class="card"><div class="chart-box tall"><canvas id="chEVvsDC"></canvas></div><div class="src"><span class="chip c-off">OFFICIAL</span> DOE (DCs 2023); <span class="chip c-con">CONSULTANT</span> Rystad (2030), EPRI Powering Intelligence 2026 (2035/2050). Through 2030, DCs are <b>2–4× larger</b> as incremental demand. Post-2035, EVs overtake and by 2050 are ~2× DCs (~1,800 vs ~900 TWh). DCs = the sprint; EVs = the marathon.</div></div>
+<div class="note">Even if AI disappoints, manufacturing + EVs + building electrification sustain ~1–1.5%/yr growth — positive against a 20-year base of zero. But EVs are NOT a near-term substitute for DCs in magnitude.</div>
+</section>
+
+<section id="d4">
+<div class="kicker">Where it lands</div>
+<h2>PJM — The Epicenter (Nuclear Country)</h2>
+<div class="grid g2">
+<div class="card"><div class="chart-box"><canvas id="chPJMzones"></canvas></div><div class="src"><span class="chip c-off">OFFICIAL</span> PJM LTLF — 10-yr annualized peak growth by zone.</div></div>
+<div class="panel"><b>Why nuclear dominates PJM:</b><ul class="tight">
+<li>IL + PA = largest US nuclear concentration (built 1960s-70s, fully depreciated → low operating cost ~$30/MWh)</li>
+<li>PJM's <b>capacity market</b> pays for availability: nuclear accredits ~95% vs solar 15-20% → nuclear earns ~5× more per GW in capacity payments</li>
+<li>At $333/MW-day: CEG $2.2B, VST $1.3B, TLN $1.1B from one auction year</li>
+<li>Co-location with nuclear = premium PPAs (Talen/Amazon, CEG/Microsoft TMI restart)</li>
+</ul><b>Dominant sources:</b> nuclear + gas CC. Coal declining. Renewables growing but smaller share than TX.
+<br><b>94% of 2024–30 peak growth = data centers.</b></div>
+</div>
+<div class="panel" style="margin-top:10px"><b>"Northern Virginia" is not a state</b> — it's the counties (Loudoun, Fairfax, Prince William) north of Virginia surrounding D.C. The world's largest DC cluster exists here because: ARPANET (1960s) → MAE-East internet exchange (1992, one of 4 original US peering points, started in a parking garage in Vienna, VA) → AOL/UUNET attracted fiber → dot-com bust left abundant dark fiber → Equinix (1998) and Amazon (2006) built DCs on that fiber → self-reinforcing network effect (latency rewards proximity to fiber) + VA sales-tax exemption + Dominion's historically low rates + federal/intelligence proximity. Dominion zone summer peak +23% since 2019.</div>
+
+<h2>ERCOT / Texas — Speed, Gas &amp; Wind</h2>
+<div class="grid g2">
+<div class="card"><div class="chart-box"><canvas id="chERCOT"></canvas></div><div class="src"><span class="chip c-off">OFFICIAL</span> ERCOT. 233 GW requested vs ~86 GW peak.</div></div>
+<div class="panel"><b>Why Texas is different from PJM:</b><ul class="tight">
+<li><b>No capacity market</b> — energy-only; plants only earn when generating. Scarcity pricing to $5,000/MWh is the investment signal (vs PJM's forward capacity payments)</li>
+<li><b>Intrastate</b> → escapes FERC; PUCT regulates. Fastest interconnection in the country</li>
+<li><b>Mix: gas ~46%, wind ~25%, solar ~10%, nuclear ~9%</b> — market-driven: gas cheapest dispatchable (Permian shale beneath), wind resource best in US (Great Plains), solar+batteries cheapest to build (53% of US battery 2026 additions here). Nuclear marginal (only Comanche Peak ~2.4 GW)</li>
+<li>SB6 (2025): new loads >75 MW accept curtailment + financial commitments + disclosure</li>
+</ul></div>
+</div>
+
+<h2>Southeast — Regulated, Battery Belt, Nuclear New-Build</h2>
+<div class="grid g2">
+<div class="panel"><b>Vertically integrated territory:</b> Georgia Power (Southern Co), Duke Energy, Dominion own everything — plants, wires, customer. State PUC approves resource plan + tariffs covering costs + ~9.5–10.5% ROE.<br><br><b>Why nuclear new-build happens here and nowhere else:</b> the utility proposes, the regulator approves, and rate recovery is guaranteed regardless of cost overruns. Vogtle 3&4 cost $35B (2× budget) — in a competitive market, no one would take that risk. In regulated territory, the ratepayer absorbs it.<br><br><b>Mix:</b> gas dominant, nuclear (Vogtle), solar growing, coal declining.<br><b>Demand drivers:</b> Atlanta DCs (56 GW contracted by 2030, 88% DCs at Dominion) + Battery Belt factories (Ford TN/KY, Hyundai GA, Toyota NC).</div>
+<div class="panel"><b>Southern Co capex: $51B / 3 years</b> (+34% revision). AEP: 24 GW committed demand by 2030 (18 GW DCs). Duke: planning new large loads at 80% load factor.<br><br><b>Regulation here favors:</b> gas CC (dominant new build approval), nuclear (Vogtle precedent, pro-nuclear PUCs), solar+storage growing (IRP-approved).<br><br><b>The rest of the US:</b> MISO (Midwest) = capacity surplus, no growth. California = expensive, restrictive, DCs leaving. New England = pipeline-constrained, highest costs. Pacific NW = hydro-locked, stable. <b>These regions are the old defensive story — nothing changed for them.</b></div>
+</div>
+</section>
+
+<section id="d5">
+<div class="kicker">Rules</div>
+<h2>Three Regulatory Worlds</h2>
+<div class="grid g3">
+<div class="block b-blue"><h4>Competitive RTOs (PJM)</h4><ul><li>Generation competitive; FERC governs</li><li>Capacity market pays for availability</li><li>Co-location lives here</li><li>Nuclear earns highest accreditation</li></ul></div>
+<div class="block b-amber"><h4>ERCOT (Texas)</h4><ul><li>Intrastate → escapes FERC</li><li>Energy-only: $5,000/MWh scarcity cap</li><li>Fastest connection; SB6 added conditions</li><li>Market picks winners: gas+wind+solar</li></ul></div>
+<div class="block b-green"><h4>Vertically Integrated (SE)</h4><ul><li>Monopoly utility; state PUC sets rates</li><li>ROE ~9.5–10.5% on approved capex</li><li>PUC decides mix (not market)</li><li>Slower but bankable</li></ul></div>
+</div>
+<h2>Co-Location Timeline</h2>
+<div class="tl-row"><div class="tl-d">Nov 2024</div><div class="tl-t"><b>FERC rejects</b> Talen/Amazon at Susquehanna nuclear → co-location frozen</div></div>
+<div class="tl-row"><div class="tl-d">Dec 2025</div><div class="tl-t"><b>FERC reverses:</b> orders PJM to establish co-location rules. "Major victory" for nuclear/gas owners (VST, CEG, PSEG)</div></div>
+<div class="tl-row"><div class="tl-d">Jun 11 '26</div><div class="tl-t"><b>FERC approves PJM EIT</b> — fast-track for new generation (10 projects/yr, 250+ MW). <b>Vistra protested</b> (every new GW erodes its scarcity rents)</div></div>
+<h2>Phantom Demand Filter</h2>
+<div class="grid g2">
+<div class="card"><div class="chart-box short"><canvas id="chOhio"></canvas></div><div class="src"><span class="chip c-off">OFFICIAL</span> OH PUC. 85% minimum-take paid to utility (AEP Ohio), not government.</div></div>
+<div class="panel"><b>Virginia GS-5:</b> 14-yr contracts + upfront collateral + separate rate class. <b>36+ utilities</b> now have similar large-load tariffs. TX SB6: curtailment + disclosure + financial commitments. Effect: real demand migrates toward best speed-per-$ → pushes load to TX and co-location.</div>
+</div>
+</section>
+
+<section id="d6">
+<div class="kicker">Evidence</div>
+<h2>PJM Capacity Auctions — The Scarcity Signal</h2>
+<div class="card"><div class="chart-box"><canvas id="chPJMprice"></canvas></div><div class="src"><span class="chip c-off">OFFICIAL</span> PJM BRA results. Monitor: monitoringanalytics.com.</div></div>
+<div class="grid g4" style="margin-top:12px">
+<div class="kpi red"><div class="l">⭐ Historic shortfall</div><div class="v">−6,625<span class="u"> MW</span></div></div>
+<div class="kpi"><div class="l">New gen offered</div><div class="v">956<span class="u"> MW only</span></div></div>
+<div class="kpi blue"><div class="l">VST capacity rev</div><div class="v">$1.3B</div></div>
+<div class="kpi purple"><div class="l">DC share of cost</div><div class="v">40%</div></div>
+</div>
+<div class="note blue">PJM still covers expected peak (~145.8 vs ~137 GW). The shortfall is the <b>reserve cushion</b>: ~6-7% instead of 20%. "Driving without a seatbelt." Next auction (summer 2026, no price cap) is the first clean scarcity read.</div>
+<h2>Reliability Incidents</h2>
+<div class="grid g3">
+<div class="block b-red"><h4>Virginia Jul 2024</h4><ul><li>Lightning → ~1,500 MW of DCs self-tripped (60 sites)</li><li>~1,260 MW off for hours</li></ul></div>
+<div class="block b-amber"><h4>ERCOT ongoing</h4><ul><li>25 crypto load-loss events since Nov-2023</li><li>New failure: grid loses <b>demand</b>, not generators</li></ul></div>
+<div class="block b-navy"><h4>Mitigation</h4><ul><li>ERCOT: 90% restored in 1s</li><li>SB6 curtailment · NERC Task Force</li></ul></div>
+</div>
+</section>
+
+<section id="d7">
+<div class="kicker">Honesty</div>
+<h2>How Much Is Real?</h2>
+<div class="grid g2">
+<div class="panel"><b>Forecasts too HIGH</b><ul class="tight"><li>ERCOT 233 GW queue = 2.7× grid; OH fell 57%</li><li>PJM 2026 forecast cut after vetting ghosts</li><li>Post-2028 = derivative of AI monetization</li></ul></div>
+<div class="panel"><b>Forecasts too LOW</b><ul class="tight"><li>Actuals beat forecasts 3 years running</li><li>Even ex-AI: mfg + EVs = ~1–1.5%</li><li>Compressed build timelines + unannounced pipeline</li></ul></div>
+</div>
+<h2>Demand Forecast to 2050</h2>
+<div class="card"><div class="chart-box tall"><canvas id="chDemandForecast"></canvas></div><div class="src"><span class="chip c-off">OFFICIAL</span> EIA — actuals→STEO 2026-27→AEO2026 range (0.9%/yr low to 1.6%/yr high).</div></div>
+</section>
+</div>
+
+<!-- ===== SUPPLY ===== -->
+<div id="supply" class="world">
+<nav><button class="tab on" data-t="s1">1·Mix Today</button><button class="tab" data-t="s2">2·Evolution</button><button class="tab" data-t="s3">3·Source vs Demand</button><button class="tab" data-t="s4">4·Bottlenecks</button><button class="tab" data-t="s5">5·Regulation</button><button class="tab" data-t="s6">6·Forecasts</button><button class="tab" data-t="s7">7·Value Chain</button></nav>
+
+<section id="s1" class="on">
+<div class="kicker">4,430 TWh generated · 4,193 TWh delivered to customers (≈5% T&amp;D losses)</div>
+<h2>The Generation Mix</h2>
+<div class="grid g2">
+<div class="card"><div class="chart-box"><canvas id="chDonut"></canvas></div><div class="src"><span class="chip c-off">OFFICIAL</span> EIA 2025.</div></div>
+<div class="card"><table class="rowtab"><tr><th>Source</th><th>%</th><th>Role for demand thesis</th></tr>
+<tr><td>Gas</td><td>41%</td><td>Dispatchable backbone. Price-setter. <b>Default for DC load</b> (firm, builds in 3-4 yrs)</td></tr>
+<tr><td>Nuclear</td><td>18%</td><td>24/7 baseload, 93-95% CF. <b>Perfect match for 80%+ LF data centers</b> → co-location premium</td></tr>
+<tr><td>Coal</td><td>17%</td><td>2025 bounce = head-fake (gas prices, cold). Structural decline. Each GW retired = firm capacity gone</td></tr>
+<tr><td>Wind</td><td>11%</td><td>Intermittent. TX/Great Plains. OBBBA credit cliff approaching</td></tr>
+<tr><td>Solar</td><td>7%</td><td>Cheapest $/MWh, fastest to build. Intermittent. 51% of 2026 additions. Credit cliff + FEOC tariffs</td></tr>
+<tr><td>Hydro</td><td>6%</td><td>Pacific NW only. Stable; can't expand</td></tr></table></div>
+</div>
+<h2>Generation by Region</h2>
+<table class="rowtab"><tr><th>Region</th><th>Dominant sources</th><th>Why</th></tr>
+<tr><td>Texas (ERCOT)</td><td>Gas 46%, wind 25%, solar 10%, nuclear 9%</td><td>Abundant Permian gas, excellent Great Plains wind, cheapest solar+battery market. Energy-only market = pure price signals pick winners</td></tr>
+<tr><td>PJM (Mid-Atlantic)</td><td>Nuclear + gas dominant; coal declining</td><td>Largest nuclear concentration (IL, PA). Marcellus shale gas. Capacity market pays availability premium → nuclear earns highest</td></tr>
+<tr><td>Southeast</td><td>Gas dominant, nuclear (Vogtle), solar growing</td><td>State PUCs approve IRPs. Pro-gas, pro-nuclear. Battery Belt load served by regulated utility builds</td></tr>
+<tr><td>California</td><td>Solar dominant, gas for reliability, storage</td><td>100% clean by 2045 mandate. Anti-nuclear (Diablo Canyon exception). Highest retail prices → DCs leaving</td></tr>
+<tr><td>Great Plains</td><td>Wind dominant, gas backup</td><td>Best onshore wind resource. No demand growth story</td></tr>
+<tr><td>Pacific NW</td><td>Hydro ~70%, wind</td><td>Columbia River system. Unchangeable</td></tr>
+<tr><td>New England</td><td>Gas (pipeline-constrained), nuclear declining</td><td>Chronic winter price spikes. No growth. Highest costs</td></tr></table>
+</section>
+
+<section id="s2">
+<div class="kicker">1990–2025</div>
+<h2>Coal 52% → 17%, Gas 12% → 41%: The Four Forces</h2>
+<div class="grid g2">
+<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span class="kicker">Historical share 1990–2025</span><button id="shareToggle" onclick="toggleShareForecast()" style="font-family:'IBM Plex Mono',monospace;font-size:11px;padding:4px 12px;border:1px solid var(--amber);border-radius:4px;background:var(--panel);cursor:pointer;color:var(--amber);font-weight:600">Show forecast → 2050</button></div><div class="chart-box tall"><canvas id="chShareLine"></canvas></div><div class="src"><span class="chip c-off">OFFICIAL</span> EIA 1990–2025 actual. Forecast (dotted) = AEO2026 reference + STEO. Renewables kept combined for comparability — see "Inside Renewables" below for Solar vs Wind vs Hydro breakdown.</div></div>
+<div class="card"><div class="chart-box tall"><canvas id="chAbsLine"></canvas></div><div class="src"><span class="chip c-off">OFFICIAL</span> EIA. Gas absorbed ~⅔ of coal's lost output; renewables took ~⅓.</div></div>
+</div>
+<h2>Inside "Renewables": Solar Is Driving Everything</h2>
+<p class="lead">Wind and solar should NOT be clubbed. Solar LCOE dropped 4% in 2025; onshore wind's rose 55% (Lazard). Solar surpasses wind by early 2030s. Hydro flat forever. Offshore wind frozen. "Renewable growth" = solar growth.</p>
+<div class="card"><div class="chart-box tall"><canvas id="chRenBreakdown"></canvas></div><div class="src"><span class="chip c-off">OFFICIAL</span> EIA AEO2022/2026 + STEO. Solar surpasses wind by early 2030s; by 2050 solar ~1,500 TWh vs wind ~900 TWh vs hydro ~265 TWh.</div></div>
+<div class="grid g2" style="margin-top:14px">
+<div class="panel"><b>The four forces:</b><ul class="tight">
+<li><b>1. EPA regulation (1990-2012):</b> Acid rain cap-and-trade → MATS mercury rule (2012) forced retirements of uneconomical older coal plants</li>
+<li><b>2. Shale gas (2008+):</b> fracking unlocked Marcellus/Permian/Eagle Ford; Henry Hub collapsed from $8-10 to $2-4; gas became cheapest dispatchable source</li>
+<li><b>3. Tax credits (1992+):</b> PTC (wind) + ITC (solar) subsidized entry. IRA (2022) gave long runway. OBBBA (2025) cliffed wind/solar but preserved nuclear/storage</li>
+<li><b>4. All within flat demand:</b> every shift was zero-sum substitution. <b>Now the pie grows</b> — additive, not zero-sum</li>
+</ul></div>
+<div class="panel"><b>Crossovers:</b><ul class="tight">
+<li>2007: coal peaks at 2,016 TWh</li><li>2009: gas > nuclear</li><li>2016: gas > coal</li>
+<li>2021: all renewables > nuclear</li><li>2022: renewables > coal</li><li>2024: wind+solar alone > coal</li></ul></div>
+</div>
+</section>
+
+<section id="s3">
+<div class="kicker">The mismatch</div>
+<h2>What Demand Needs vs What Supply Adds</h2>
+<div class="grid g2">
+<div class="panel"><b>NEW demand needs FIRM 24/7:</b><ul class="tight"><li>DCs: 80-82% load factor → nuclear/gas</li><li>Fabs: 85-90% → nuclear/gas</li><li>Battery plants: 70-80% → gas CC</li></ul></div>
+<div class="panel"><b>NEW supply is 93% INTERMITTENT:</b><ul class="tight"><li>Solar 43.4 GW (51% of 2026 adds)</li><li>Batteries 24.3 GW (4-hr duration)</li><li>Wind 11.8 GW</li><li>Gas: only 5.7 GW (turbines sold out)</li><li>Nuclear: 0.06 GW (zero this decade)</li></ul></div>
+</div>
+<div class="note red"><b>This mismatch = the supply crisis.</b> Demand wants firm 24/7. Supply adds mostly intermittent. Meanwhile, firm old supply (coal) retires at 4-5 GW/yr. Gap persists until gas turbines arrive (~2029-30). That gap = the scarcity rent window.</div>
+
+<h2>OBBBA Tilted the Field: Nuclear &amp; Gas Win</h2>
+<div class="grid g2">
+<div class="panel"><b>What OBBBA (Jul 4, 2025) killed/cliffed:</b><ul class="tight"><li>Residential solar/EV credits eliminated</li><li>Wind/solar: construction by Jul 4, 2026 or in-service by Dec 31, 2027 — hard cliff</li><li>FEOC: Chinese-origin components lose eligibility (~80% of global solar panels)</li><li>Domestic content 45%→55%</li></ul></div>
+<div class="panel"><b>What OBBBA preserved/favored:</b><ul class="tight"><li>Nuclear (45U + 45Y/48E) through 2033+</li><li>Storage, geo, fuel cells through 2033+</li><li>Gas-fed fuel cells ITC re-opened (→ Bloom Energy)</li><li>EPA carbon rule repealed; methane fee → 2034</li><li><b>Net: gas + nuclear = regulatory winners. Solar/wind = headwind</b></li></ul></div>
+</div>
+
+<h2>Unit Economics: Why Solar Wins on Cost Despite Losing the Subsidy</h2>
+<p class="lead">Solar is the cheapest source of electricity ever created. Even without credits, it's cheaper per MWh than gas CC. But it's intermittent — and when you add the cost of firming it to 24/7, gas CC wins. That's why "cheapest" ≠ "best for data centers".</p>
+<div class="card"><div class="chart-box tall"><canvas id="chLCOE"></canvas></div><div class="src"><span class="chip c-con">CONSULTANT</span> Lazard LCOE+ v18.0 (June 2025), unsubsidized midpoint. Nuclear existing = marginal cost of operating fully depreciated plants with life extensions (~$32/MWh). Nuclear new = all-in cost of AP1000-class ($141-220, shown midpoint). Note: solar/wind LCOE is plant-gate — does not include firming cost to make output 24/7. When firming is added (~$68/MWh for solar+gas backup), solar loses its headline advantage over gas CC ($48-75).</div></div>
+<div class="note">The critical distinction: <b>nuclear existing</b> ($29-33/MWh marginal) is one of the cheapest sources running today — but <b>nuclear new</b> ($141-220/MWh all-in) is the most expensive to build. The investment thesis for VST/CEG is about existing nuclear, not new. New nuclear at these costs needs regulated rate recovery (Vogtle model) or massive DOE loan guarantees — pure market economics don't close the gap.</div>
+
+<h2>Who Wins With Each Regulatory Layer</h2>
+<table class="rowtab">
+<tr><th>Regulation layer</th><th>Nuclear existing</th><th>Nuclear new</th><th>Gas</th><th>Solar</th><th>Wind onshore</th><th>Wind offshore</th></tr>
+<tr><td><b>Federal fiscal (IRA→OBBBA)</b></td><td style="background:#dcfce7">✓ 45U preserved</td><td style="background:#dcfce7">✓ 45Y/48E, but credit covers only a fraction of $16K/kW cost</td><td style="background:#dcfce7">✓ No carbon/methane cost</td><td style="background:#fee2e2">↓ Credit cliff Jul'26; FEOC kills Chinese panels</td><td style="background:#fee2e2">↓ Same cliff + worse econ</td><td style="background:#fee2e2">✗ Permitting frozen</td></tr>
+<tr><td><b>EPA environmental</b></td><td style="background:var(--panel)">— No emissions</td><td style="background:var(--panel)">— No emissions</td><td style="background:#dcfce7">✓ Carbon rule repealed, methane fee → 2034</td><td style="background:var(--panel)">— No emissions</td><td style="background:var(--panel)">— No emissions</td><td style="background:var(--panel)">—</td></tr>
+<tr><td><b>State RPSs (30 states)</b></td><td style="background:var(--panel)">— Not classified as renewable (except ZECs in IL/NY/NJ)</td><td style="background:var(--panel)">— Same</td><td style="background:var(--panel)">— Doesn't qualify</td><td style="background:#dcfce7">✓ Mandated demand floor independent of federal credits</td><td style="background:#dcfce7">✓ Same</td><td style="background:#dcfce7">✓ State mandates (NY, NJ, VA)</td></tr>
+<tr><td><b>Capacity markets (PJM)</b></td><td style="background:#dcfce7">✓✓ 95% accreditation = ~5× solar per GW</td><td style="background:#dcfce7">✓✓ Same if built</td><td style="background:#dcfce7">✓ 87% accreditation</td><td style="background:#fee2e2">↓ 15-25% accreditation</td><td style="background:#fee2e2">↓ 15-20% accreditation</td><td style="background:var(--panel)">— Minimal in PJM</td></tr>
+<tr><td><b>Nuclear-specific (ADVANCE Act, EOs)</b></td><td style="background:#dcfce7">✓ Life extensions, uprates, UPRISE 80% financing</td><td style="background:#dcfce7">✓ NRC reform, SMR licensing, DOE $800M</td><td style="background:var(--panel)">—</td><td style="background:var(--panel)">—</td><td style="background:var(--panel)">—</td><td style="background:var(--panel)">—</td></tr>
+<tr><td><b>Corporate PPAs (hyperscalers)</b></td><td style="background:#dcfce7">✓ Premium co-location PPAs</td><td style="background:#dcfce7">✓ Microsoft/TMI model</td><td style="background:#dcfce7">✓ Default for speed</td><td style="background:#dcfce7">✓ ESG commitments drive demand</td><td style="background:#dcfce7">✓ Same</td><td style="background:var(--panel)">— Frozen</td></tr>
+</table>
+<div class="src"><span class="chip c-off">OFFICIAL</span> FERC, EPA, IRS/Treasury, state PUC filings. <span class="chip c-con">CONSULTANT</span> Lazard, Capstone.</div>
+
+<h2>Natural Gas: Insulated from Iran</h2>
+<div class="grid g2">
+<div class="card"><div class="chart-box short"><canvas id="chGasPrice"></canvas></div><div class="src"><span class="chip c-off">OFFICIAL</span> EIA STEO Jun 2026. Henry Hub ~$3.07 current.</div></div>
+<div class="panel"><b>Iran/Hormuz (Feb 2026–present):</b> US-Israeli strikes disrupted Strait. European/Asian gas spiked ~50%. <b>US barely moved</b> — domestic production self-sufficient (Permian record). EIA: $3.34 H2-2026, $3.55 H2-2027 (rise from LNG exports, not Iran). Net: gas-fired gen costs stay low; advantage over coal holds.</div>
+</div>
+
+<h2>Nuclear: Old Projections vs Current Reality</h2>
+<div class="grid g2">
+<div class="panel"><b>Pre-2024 projections (EIA AEO2020-22):</b><ul class="tight"><li>Output flat/declining to 2050</li><li>New build uneconomical vs gas+solar</li><li>Share falling 20%→12%</li><li>SMRs not modeled</li></ul><div class="note" style="margin-top:8px">⚠️ These predate AI demand surge, ADVANCE Act, Trump nuclear EOs, hyperscaler PPAs, OBBBA tilt. Treat with extreme caution.</div></div>
+<div class="panel"><b>What's actually happening (2025-26):</b><ul class="tight"><li>Trump EOs: <b>100→400 GW by 2050</b></li><li>DOE UPRISE: 80% financing for uprates</li><li>Westinghouse: 10 new AP1000 reactors by 2030</li><li>TMI/Crane restart (CEG/Microsoft)</li><li>Palisades restart + 2 SMR-300 (Holtec)</li><li>TVA/Holtec SMR: $800M DOE funding</li><li>BNEF: ~7 GW net growth by decade-end</li></ul></div>
+</div>
+</section>
+
+<section id="s4">
+<div class="kicker">Physical constraints</div>
+<h2>GE Vernova: The Toll Booth</h2>
+<div class="grid g3">
+<div class="kpi"><div class="l">Gas turbine backlog Q1-26</div><div class="v">100<span class="u"> GW</span></div></div>
+<div class="kpi blue"><div class="l">YE 2026 target</div><div class="v">≥110<span class="u"> GW</span></div></div>
+<div class="kpi green"><div class="l">Production</div><div class="v">20<span class="u"> GW/yr</span></div></div>
+</div>
+<div class="note">Only 3 heavy-duty turbine OEMs globally. Reservations <b>sold out through 2030</b>. New order pricing +10-20% vs prior quarters. Some customers pushing back delivery — bottleneck now extends beyond turbines to transformers and EPC labor. <span class="chip c-off">OFFICIAL</span> GEV Q1-2026 earnings.</div>
+
+<h2>Transformer Crisis</h2>
+<div class="card"><div class="chart-box"><canvas id="chLeadTime"></canvas></div><div class="src"><span class="chip c-con">CONSULTANT</span> NERC/Wood Mackenzie. Deficit not normalizing until ~2030. GOES steel: sole US producer (Cleveland-Cliffs); ~80% of large transformers imported.</div></div>
+
+<h2>Capacity Additions vs Retirements</h2>
+<div class="grid g2">
+<div class="card"><div class="chart-box"><canvas id="chAdds"></canvas></div><div class="src"><span class="chip c-off">OFFICIAL</span> EIA. 86 GW record planned 2026 — but 93% intermittent/storage.</div></div>
+<div class="card"><div class="chart-box"><canvas id="chNet"></canvas></div><div class="src"><span class="chip c-off">OFFICIAL</span> EIA. Net firm change ≈ flat (5.7 GW gas vs 5 GW coal+petroleum retired) while demand grows 2.3%.</div></div>
+</div>
+<div class="panel" style="margin-top:12px"><b>Transmission paradox:</b> investment at record ~$40B/yr but new HV miles collapsed: 3,500 (2013) → 322 (2024). DOE says 5,000/yr needed. Only ⅓ of $1.1T utility T&D capex is expansion; ⅔ is replacement.</div>
+</section>
+
+<section id="s5">
+<div class="kicker">Who controls what</div>
+<h2>Regulation by Region — What Gets Built Where</h2>
+<table class="rowtab"><tr><th>Region</th><th>Market</th><th>Regulator</th><th>Favored gen</th><th>Why</th></tr>
+<tr><td>PJM</td><td>Competitive; capacity market</td><td>FERC + states</td><td>Nuclear (existing premium), gas CC, solar+storage</td><td>Capacity market pays availability → nuclear accredits highest. Co-location rules favor nuclear/gas. PA/OH pro-gas. IL nuclear ZECs</td></tr>
+<tr><td>ERCOT</td><td>Energy-only</td><td>PUCT only</td><td>Gas, wind, solar+storage</td><td>Pure market: gas cheapest dispatchable, wind/solar cheapest $/MWh. SB6 conditions. 53% of US batteries here</td></tr>
+<tr><td>Southeast</td><td>Vertically integrated</td><td>State PUC/PSC</td><td>Gas CC, nuclear (Vogtle), solar</td><td>PUC approves IRP. Pro-gas, pro-nuclear. Utility recovers costs at regulated ROE. Battery Belt drives load</td></tr>
+<tr><td>California</td><td>Competitive ISO</td><td>CPUC + FERC</td><td>Solar, storage, gas reliability</td><td>100% clean mandate. Anti-nuclear. NEM 3.0. DCs leaving due to cost</td></tr>
+<tr><td>Midwest</td><td>RTO + some vert. integrated</td><td>FERC + states</td><td>Wind, gas, coal (slow decline)</td><td>Capacity surpluses. No growth story</td></tr>
+<tr><td>New England</td><td>Competitive ISO</td><td>FERC + states</td><td>Gas (constrained), nuclear declining</td><td>Pipeline constraint = winter spikes. Highest costs. No growth</td></tr>
+</table>
+<h2>Net Regulatory Direction by Technology</h2>
+<div class="grid g2">
+<div class="rt fav"><h4>Nuclear <span class="pill up">STRONGLY FAVORABLE</span></h4><p>ADVANCE Act + 4 Trump EOs (100→400 GW) + DOE UPRISE + preserved credits + NRC reform. Both existing fleet and new build supported. Binding variable: actual licensing compression + HALEU fuel chain.</p></div>
+<div class="rt fav"><h4>Gas <span class="pill up">FAVORABLE</span></h4><p>Carbon rule repealed. Methane fee → 2034. No emissions cost. Henry Hub low (~$3.07). Only friction: pipeline permitting. Default for DC load.</p></div>
+<div class="rt fav"><h4>Storage / Geo / Fuel Cells <span class="pill up">FAVORABLE</span></h4><p>Credits preserved to 2033+. Order 841 market access. OBBBA re-opened gas-fed fuel cell ITC (Bloom Energy).</p></div>
+<div class="rt mixed"><h4>Solar <span class="pill fl">MIXED</span></h4><p>Best economics but OBBBA cliff + FEOC + tariffs. First Solar (sole major US maker) = FEOC-immune. Scale players survive.</p></div>
+<div class="rt neg"><h4>Wind <span class="pill down">BIGGEST LOSER</span></h4><p>Credit cliff + FEOC. Offshore frozen (Jan-2025 halt; litigation ongoing). Onshore races Jul-2026 deadline.</p></div>
+<div class="rt"><h4>Coal <span class="pill fl">REPRIEVE</span></h4><p>EPA rules repealed; DOE §202(c) delays retirements. Changes pace, not cost disadvantage. No new builds.</p></div>
+</div>
+</section>
+
+<section id="s6">
+<div class="kicker">Numbers to 2050</div>
+<h2>Generation Mix Evolution</h2>
+<div class="card"><div class="chart-box tall"><canvas id="chGenBySource"></canvas></div><div class="src"><span class="chip c-off">OFFICIAL</span> EIA AEO2026 ref + STEO near-term. Gas holds ~40%; wind+solar double 18→40%; coal collapses; nuclear share falls by math (flat output ÷ growing pie). Caveat: doesn't model 400 GW target or SMRs.</div></div>
+<h2>EV vs Data Center — The Crossover</h2>
+<div class="card"><div class="chart-box tall"><canvas id="chEVvsDC2"></canvas></div><div class="src"><span class="chip c-off">OFFICIAL</span> DOE; <span class="chip c-con">CONSULTANT</span> Rystad, EPRI. DCs lead 2–4× to 2030. EVs overtake ~2035. By 2050: EVs ~1,800 TWh vs DCs ~900 TWh.</div></div>
+</section>
+
+<section id="s7">
+<div class="kicker">Who captures value</div>
+<h2>The 4-Layer Value Chain</h2>
+<p class="lead">Capex super-cycle: ~$215B utility spend in 2025 (+19% YoY). $1.3T projected 2026-30 — double the prior decade.</p>
+<div class="grid g2">
+<div class="block b-navy"><h4>Layer 1: Fuel &amp; Inputs</h4><ul>
+<li><b>Gas producers — EQT, Chesapeake/Southwestern, ConocoPhillips:</b> fuel 41% of US generation. Gas-for-power demand grows as DC load rises + LNG exports ramp (3 new facilities: Plaquemines, Corpus Christi Stage 3, Golden Pass). Henry Hub ~$3.07 today — low prices = cheap dispatchable power = gas stays the default. These companies benefit from volume growth even if prices stay moderate. Risk: if prices spike (prolonged Hormuz closure), it would increase generation costs and potentially slow gas-fired buildout</li>
+<li><b>Uranium — Cameco, Centrus Energy (HALEU):</b> fuel for 18% of generation but supply chain is the riskiest in energy. Russia controls ~40% of global enrichment capacity. HALEU (high-assay low-enriched uranium) needed for next-gen SMRs is essentially only Russian-sourced today. DOE is using Defense Production Act to rebuild domestic enrichment (Centrus is the leading US candidate). If nuclear grows per the 400 GW target, uranium demand multiplies — and whoever controls enrichment has pricing power. Centrus is a pure-play bet on US nuclear renaissance</li>
+<li><b>Coal — Arch Resources, CONSOL, Alliance:</b> structural decline. The EPA reprieve slows retirements but doesn't restart demand. These are dividend/buyback machines harvesting a declining asset base, not growth stories</li>
+</ul></div>
+<div class="block b-purple"><h4>Layer 2: Equipment, Tech &amp; Build</h4><ul>
+<li><b>GE Vernova (GEV):</b> THE toll booth. Gas turbines (100 GW backlog, $163B total, $44-45B rev 2026E) — one of 3 OEMs globally. Electrification segment (transformers, switchgear) growing 25%/yr; acquiring Prolec GE ($5.3B) to add distribution transformers. Data center customers placed $2.4B in electrification orders in Q1 alone — more than all of 2025. Pricing power: new orders +10-20% per kW. GEV benefits no matter WHO generates — if electricity demand grows, someone needs turbines and transformers. The stock trades on backlog growth as a forward revenue indicator</li>
+<li><b>Siemens Energy, Mitsubishi Power:</b> the other 2 heavy-duty turbine makers. Siemens has similar backlog dynamics. Three-player oligopoly with decades of pricing power ahead as long as gas remains the go-to dispatchable source</li>
+<li><b>Eaton, Hubbell:</b> electrical equipment (switchgear, circuit breakers, power distribution). Every substation, every data center, every factory needs their products. Transformer shortage means 2-3 year visibility on orders at elevated prices</li>
+<li><b>Quanta Services, MasTec, EMCOR:</b> EPC contractors who physically build the lines, substations, and plants. The $1.3T utility capex super-cycle flows through them. Labor shortage = pricing power and long backlogs. Quanta in particular is the dominant player in transmission construction</li>
+<li><b>Nuclear tech — Westinghouse (Cameco-owned), NuScale, GE Hitachi, TerraPower:</b> long-dated bets. Westinghouse's 10 announced AP1000s are the largest US new-build pipeline. NuScale is the only SMR design with NRC certification — but cancelled its first project (Idaho) on cost overruns; needs to prove economics. TerraPower (Bill Gates-backed) has a demonstration Natrium reactor in Wyoming. These are 2030s+ stories, not current earners</li>
+<li><b>First Solar (FSLR):</b> only major US solar panel manufacturer — uses cadmium telluride, not Chinese-silicon supply chain. FEOC-immune under OBBBA. While other solar developers struggle with tariffs and credit cliff, First Solar's US manufacturing is a competitive moat. Pure beneficiary of "onshoring + tariff wall" thesis</li>
+</ul></div>
+</div>
+<div class="grid g2" style="margin-top:14px">
+<div class="block b-red" style="color:#fff"><h4>Layer 3: Generation</h4><ul>
+<li><b>IPP/Merchant — Vistra (VST) ~45 GW:</b> nuclear (6.4 GW: Comanche Peak TX + 3 PJM reactors) + large gas fleet. Locked $1.3B capacity revenue from one PJM auction. Protested the EIT fast-track — confirming that scarcity is the asset. The stock is an options call on electricity scarcity: fixed costs on depreciated plants, so every price increase drops straight to earnings. Risk: regulatory caps (already happened once via Shapiro settlement) + eventual supply wave ~2029-30 compressing spreads</li>
+<li><b>Constellation (CEG) ~60 GW:</b> largest US nuclear fleet. $2.2B from same auction. The hyperscaler partner of choice for nuclear PPAs (Microsoft/TMI restart). If co-location rules finalize favorably, every GW of CEG nuclear gets repriced upward. Most leveraged to the "nuclear is the perfect DC match" thesis</li>
+<li><b>Talen (TLN) ~13 GW:</b> Susquehanna nuclear = the original co-location flashpoint (Amazon deal rejected by FERC then legalized). $1.1B capacity revenue. Smallest fleet but highest co-location optionality per MW</li>
+<li><b>NRG ~28 GW:</b> gas-heavy fleet + unique consumer retail platform (Reliant, Cirro, Direct Energy). Captures both the generation scarcity rent AND the retail margin. Less nuclear leverage than CEG/VST but more diversified revenue</li>
+<li><b>Regulated generators (SO, AEP, DUK + the full Midwest cohort):</b> earn ~9.5-10.5% ROE on their generation assets — ceiling on upside but also floor on downside. The investment thesis splits: SO ($51B capex, 56 GW DC load), AEP (24 GW committed), D (Virginia epicenter) are growth stories via rate base expansion. WEC, CMS, DTE, XEL, ETR, EVRG are in flat-demand Midwest territory — stable dividend payers at 4-6% growth, no excitement. The distinction is purely geographic</li>
+<li><b>Renewable/contracted — NextEra (NEE):</b> the largest renewable developer in the world (FPL utility + NextEra Energy Resources merchant). Survives the credit cliff through sheer scale — has enough projects in construction to qualify before the Jul-2026 deadline. FPL regulated business provides ballast. The benchmark for "can renewables still grow post-OBBBA?"</li>
+<li><b>AES, Clearway (CWEN), BEP/BEPC:</b> PPA portfolios. Revenue is contracted 15-25 years — highly visible but growth pipeline threatened by credit cliff. BEP is Brookfield capital in hydro+wind. CWEN is purely contracted US wind/solar. These trade more like bonds than growth equities</li>
+<li><b>Distributed — Sunrun (RUN):</b> rooftop solar installer. NEM 3.0 in CA (its #1 market) slashed the economics — used to get retail rate (~$0.30/kWh) for excess production, now gets wholesale (~$0.05). Stock has suffered accordingly. A bet on net metering policy reversal, not on the current trajectory</li>
+<li><b>Generac (GNRC):</b> backup generators + home battery storage. The "anti-reliability" play — every grid failure, every blackout headline, every data center that self-trips is a Generac sales event. Paradoxically a beneficiary of the very grid stress that threatens the sector</li>
+</ul></div>
+<div class="block b-blue"><h4>Layer 4: Grid &amp; Delivery</h4><ul>
+<li><b>Exelon (EXC):</b> pure wires utility in PJM — owns BGE (Baltimore), PECO (Philadelphia), ComEd (Chicago), Pepco (DC), DPL, ACE. $41.3B 5-year capex plan, mostly transmission expansion for data center load. Cannot own generation (regulatory separation in their states) — so lobbying for utility-owned generation rights while pursuing merchant solutions. Every MW of new load in PJM = Exelon T&D investment = rate base growth at regulated ROE</li>
+<li><b>PPL Corporation:</b> PA + KY wires + generation. Unique angle: JV with Blackstone to develop non-regulated gas plants in PA, betting that PA's shale gas + data center demand = perfect match. Argues that 1 GW connected directly reduces transmission costs ~10% on retail bills (~$3/mo). A bridge player between regulated and merchant worlds</li>
+<li><b>Oncor (Sempra/SRE):</b> the T&D utility in ERCOT. Pure delivery — Vistra and NRG generate; Oncor delivers. Every new data center, every new factory, every new neighborhood in Texas = Oncor builds cables and substations. Given ERCOT's 233 GW queue (even discounted 70%), the physical wire-building opportunity is enormous. SRE's 2026-30 capex plan: $73B across all subsidiaries</li>
+<li><b>Grid tech — Itron, Landis+Gyr, ABB, Schneider Electric:</b> smart meters, grid automation, DERMS (distributed energy resource management). Enabling tech for managing a grid that's becoming exponentially more complex. Itron specifically benefits from the $40B/yr transmission investment — every new substation needs monitoring and automation</li>
+<li><b>Competitive retail — NRG Retail (Reliant, Cirro, Direct), Vistra Retail (TXU Energy):</b> sell electricity directly to homes and businesses in deregulated markets (TX, PA, OH, IL). Thin margins but massive volume. In an era of rising wholesale prices, retail players can either pass through costs (losing customers) or absorb them (losing margin). NRG's vertically integrated model (generation + retail) hedges this — they generate the power they sell</li>
+</ul></div>
+</div>
+<h2>Who Pays vs Who Collects</h2>
+<div class="grid g2">
+<div class="panel"><b>Who pays:</b><ul class="tight"><li>Ratepayers: $16-18/mo PJM increases; $4.3B DC connection costs socialized in 2024</li><li>Utilities via debt: $150B+ issuance projected 2026</li><li>Hyperscalers: $90B+ announced PA Summit; co-location premiums, 14-yr VA contracts, 85% OH minimum-take</li></ul></div>
+<div class="panel"><b>Who collects:</b><ul class="tight"><li>IPPs: scarcity rents on existing plants (VST $1.3B, CEG $2.2B, TLN $1.1B per auction yr)</li><li>Equipment OEMs: pricing power on sold-out backlogs (GEV +10-20% per order)</li><li>Regulated utilities in growth zones: rate base compounds at capex growth rate</li></ul></div>
+</div>
+</section>
+</div>
+
+<footer>US ENERGY ECOSYSTEM · COMPILED JUNE 2026 · DEMAND: EIA, PJM, ERCOT, FERC, NERC, SEC FILINGS, GOLDMAN, BOFA, GARTNER, GRID STRATEGIES · SUPPLY: EIA (EPM, AEO2026, EIA-860M), CRS, FERC, EPA, NRC, GEV EARNINGS, S&P GLOBAL, WOOD MACKENZIE · UNITS: ENERGY=TWh · CAPACITY/DEMAND=GW</footer>
+</div>
+
+<script>
+document.querySelectorAll('.top-btn').forEach(b=>{b.addEventListener('click',()=>{document.querySelectorAll('.top-btn').forEach(x=>x.classList.remove('on'));document.querySelectorAll('.world').forEach(x=>x.classList.remove('on'));b.classList.add('on');const w=document.getElementById(b.dataset.world);w.classList.add('on');const tabs=w.querySelectorAll('.tab'),secs=w.querySelectorAll('section');tabs.forEach(t=>t.classList.remove('on'));secs.forEach(s=>s.classList.remove('on'));if(tabs[0])tabs[0].classList.add('on');if(secs[0])secs[0].classList.add('on');window.scrollTo({top:0})})});
+document.querySelectorAll('.tab').forEach(b=>{b.addEventListener('click',()=>{const w=b.closest('.world');w.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));w.querySelectorAll('section').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.getElementById(b.dataset.t).classList.add('on');window.scrollTo({top:0})})});
+const INK='#16243A',INK2='#44546A',LINE='#E4E8F0',AMBER='#D97706',BLUE='#2563EB',GREEN='#15803D',RED='#C62828',PURPLE='#6D28D9',NAVY='#16324F';
+const cGas='#16324F',cCoal='#8A8175',cNuc='#D97706',cWind='#15803D',cSolar='#EAB308',cHydro='#2563EB',cStor='#C62828',cOther='#94A3B8';
+Chart.defaults.font.family="'IBM Plex Sans',sans-serif";Chart.defaults.font.size=11.5;Chart.defaults.color=INK2;Chart.defaults.plugins.legend.labels.boxWidth=12;const gridOpt={color:LINE};
+const ERAS=[{x0:1950,x1:1973,c:'rgba(37,99,235,.07)'},{x0:1973,x1:1983,c:'rgba(198,40,40,.07)'},{x0:1983,x1:2007,c:'rgba(21,128,61,.07)'},{x0:2007,x1:2021,c:'rgba(100,116,139,.14)'},{x0:2021,x1:2027,c:'rgba(217,119,6,.14)'}];
+const eraBands={id:'eraBands',beforeDatasetsDraw(ch){const{ctx,chartArea:a,scales:{x}}=ch;if(!a)return;ERAS.forEach(e=>{const l=Math.max(x.getPixelForValue(e.x0),a.left),r=Math.min(x.getPixelForValue(e.x1),a.right);if(r<=l)return;ctx.save();ctx.fillStyle=e.c;ctx.fillRect(l,a.top,r-l,a.bottom-a.top);ctx.restore()})}};
+let heroChart=new Chart(document.getElementById('chHero'),{type:'line',plugins:[eraBands],data:{datasets:[{label:'Actual',data:[{x:1950,y:334},{x:1955,y:547},{x:1960,y:759},{x:1965,y:1058},{x:1970,y:1535},{x:1975,y:1855},{x:1980,y:2286},{x:1985,y:2473},{x:1990,y:2837},{x:1995,y:3164},{x:2000,y:3592},{x:2005,y:3811},{x:2007,y:3890},{x:2009,y:3724},{x:2012,y:3695},{x:2015,y:3759},{x:2018,y:3950},{x:2020,y:3664},{x:2022,y:4007},{x:2024,y:4097},{x:2025,y:4193}],borderColor:AMBER,backgroundColor:'rgba(217,119,6,.06)',fill:true,tension:.25,pointRadius:c=>c.raw&&c.raw.x>=2024?4:0,pointBackgroundColor:AMBER},{label:'Forecast high (1.6%/yr)',data:[],borderColor:RED,borderDash:[6,4],tension:.3,pointRadius:0,hidden:true},{label:'Forecast low (0.9%/yr)',data:[],borderColor:'#94A3B8',borderDash:[6,4],tension:.3,pointRadius:0,hidden:true}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false},title:{display:true,text:'US electricity consumption 1950–2025 (toggle button to see forecast → 2050)',color:INK2,font:{size:12}}},scales:{y:{grid:gridOpt,beginAtZero:true,title:{display:true,text:'TWh'}},x:{type:'linear',min:1950,max:2027,grid:{display:false},ticks:{stepSize:10,callback:v=>v}}}}});
+let heroForecastOn=false;
+function toggleHeroForecast(){
+  heroForecastOn=!heroForecastOn;
+  const btn=document.getElementById('heroToggle');
+  if(heroForecastOn){
+    heroChart.data.datasets[1].data=[{x:2025,y:4193},{x:2030,y:4540},{x:2035,y:4870},{x:2040,y:5320},{x:2045,y:5900},{x:2050,y:6600}];
+    heroChart.data.datasets[2].data=[{x:2025,y:4193},{x:2030,y:4386},{x:2035,y:4580},{x:2040,y:4800},{x:2045,y:5040},{x:2050,y:5300}];
+    heroChart.data.datasets[1].hidden=false;heroChart.data.datasets[2].hidden=false;
+    heroChart.options.scales.x.max=2052;heroChart.options.plugins.legend.display=true;
+    heroChart.options.plugins.title.text='US electricity consumption 1950–2050E (dotted = AEO2026 forecast range)';
+    btn.textContent='Hide forecast';btn.style.background='rgba(217,119,6,.1)';
+  } else {
+    heroChart.data.datasets[1].hidden=true;heroChart.data.datasets[2].hidden=true;
+    heroChart.options.scales.x.max=2027;heroChart.options.plugins.legend.display=false;
+    heroChart.options.plugins.title.text='US electricity consumption 1950–2025 (toggle to see forecast → 2050)';
+    btn.textContent='Show forecast → 2050';btn.style.background='var(--panel)';
+  }
+  heroChart.update();
+}
+new Chart(document.getElementById('chMix'),{type:'doughnut',data:{labels:['Residential 1,517','Commercial 1,474','Industrial 1,055','Transport ~8'],datasets:[{data:[1517,1474,1055,8],backgroundColor:[NAVY,AMBER,BLUE,'#94A3B8'],borderColor:'#fff',borderWidth:2}]},options:{maintainAspectRatio:false,plugins:{title:{display:true,text:'2025 retail sales by class (TWh)',color:INK2},legend:{position:'bottom'}}}});
+new Chart(document.getElementById('chDC'),{type:'bar',data:{labels:['2025','2026F','2027F'],datasets:[{label:'Demand (GW)',data:[31,41,66],backgroundColor:PURPLE},{label:'Capacity (GW)',data:[44,58,95],backgroundColor:'rgba(109,40,217,.25)',borderColor:PURPLE,borderWidth:1}]},options:{maintainAspectRatio:false,plugins:{title:{display:true,text:'DC power: demand ≈ capacity × ~70% utilization',color:INK2}},scales:{y:{grid:gridOpt,title:{display:true,text:'GW'}},x:{grid:{display:false}}}}});
+new Chart(document.getElementById('chDCshare'),{type:'bar',data:{labels:['2023','2028 low','2028 high','2030 (Gartner)'],datasets:[{data:[4.4,6.7,12,7.8],backgroundColor:[GREEN,'rgba(4,120,87,.45)','rgba(4,120,87,.45)','rgba(109,40,217,.45)']}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false},title:{display:true,text:'DCs as % of US power',color:INK2}},scales:{y:{grid:gridOpt,ticks:{callback:v=>v+'%'}},x:{grid:{display:false}}}}});
+new Chart(document.getElementById('chMfg'),{type:'bar',data:{labels:['2016–20 avg','2024'],datasets:[{data:[117,234],backgroundColor:['#94A3B8',GREEN]}]},options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false},title:{display:true,text:'Factory construction spend doubled ($B)',color:INK2}},scales:{x:{grid:gridOpt,ticks:{callback:v=>'$'+v+'B'}},y:{grid:{display:false}}}}});
+new Chart(document.getElementById('chEVvsDC'),{type:'bar',data:{labels:['2023','2025E','2030E','2035E','2050E'],datasets:[{label:'Data Centers (TWh)',data:[176,220,307,550,900],backgroundColor:PURPLE},{label:'EVs (TWh)',data:[18,35,131,500,1800],backgroundColor:GREEN}]},options:{maintainAspectRatio:false,plugins:{title:{display:true,text:'DCs vs EVs: DCs lead 2-4× to 2030; EVs overtake ~2035; EVs 2× by 2050',color:INK2}},scales:{y:{grid:gridOpt,title:{display:true,text:'TWh'}},x:{grid:{display:false}}}}});
+new Chart(document.getElementById('chPJMzones'),{type:'bar',data:{labels:['PPL (PA)','Dominion (VA)','AEP','DPL','ComEd (IL)','PJM median'],datasets:[{data:[6.4,5.4,5.3,5.2,3.9,2.1],backgroundColor:[BLUE,BLUE,BLUE,BLUE,BLUE,'#94A3B8']}]},options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false},title:{display:true,text:'PJM 10-yr peak growth by zone (%/yr)',color:INK2}},scales:{x:{grid:gridOpt,ticks:{callback:v=>v+'%'}},y:{grid:{display:false}}}}});
+new Chart(document.getElementById('chERCOT'),{type:'bar',data:{labels:['All-time peak','Queue'],datasets:[{data:[86,233],backgroundColor:[AMBER,'rgba(217,119,6,.35)']}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false},title:{display:true,text:'ERCOT: 233 GW requested vs 86 GW peak (2.7×)',color:INK2}},scales:{y:{grid:gridOpt,title:{display:true,text:'GW'}},x:{grid:{display:false}}}}});
+new Chart(document.getElementById('chOhio'),{type:'bar',data:{labels:['Before tariff','After 85% rule'],datasets:[{data:[30,13],backgroundColor:['rgba(198,40,40,.35)',RED]}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false},title:{display:true,text:'Ohio: binding requests → 57% evaporates (GW)',color:INK2}},scales:{y:{grid:gridOpt},x:{grid:{display:false}}}}});
+new Chart(document.getElementById('chPJMprice'),{type:'bar',data:{labels:['2024/25','2025/26','2026/27','2027/28'],datasets:[{data:[28.92,269.92,329.17,333.44],backgroundColor:['#94A3B8',RED,RED,RED]}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false},title:{display:true,text:'PJM capacity: ~11× in 2 years; last two at cap',color:INK2}},scales:{y:{grid:gridOpt,ticks:{callback:v=>'$'+v}},x:{grid:{display:false}}}}});
+new Chart(document.getElementById('chDemandForecast'),{type:'line',data:{datasets:[{label:'Actual',data:[{x:2020,y:3664},{x:2022,y:4007},{x:2024,y:4097},{x:2025,y:4193}],borderColor:AMBER,pointRadius:4,pointBackgroundColor:AMBER,tension:.2},{label:'STEO',data:[{x:2025,y:4193},{x:2026,y:4283},{x:2027,y:4423}],borderColor:BLUE,borderDash:[6,3],pointRadius:3,tension:.2},{label:'Low (0.9%/yr)',data:[{x:2025,y:4193},{x:2030,y:4386},{x:2040,y:4800},{x:2050,y:5300}],borderColor:'#94A3B8',borderDash:[4,4],pointRadius:0,tension:.3},{label:'High (1.6%/yr)',data:[{x:2025,y:4193},{x:2030,y:4540},{x:2040,y:5320},{x:2050,y:6600}],borderColor:RED,borderDash:[4,4],pointRadius:0,tension:.3}]},options:{maintainAspectRatio:false,plugins:{title:{display:true,text:'Demand: 4,193 TWh → 5,300–6,600 TWh by 2050',color:INK2},legend:{position:'bottom'}},scales:{y:{grid:gridOpt,min:3500,title:{display:true,text:'TWh'}},x:{type:'linear',min:2020,max:2051,grid:{display:false},ticks:{stepSize:5,callback:v=>v}}}}});
+// SUPPLY
+new Chart(document.getElementById('chDonut'),{type:'doughnut',data:{labels:['Gas 41%','Nuclear 18%','Coal 17%','Wind 11%','Solar 7%','Hydro 6%'],datasets:[{data:[41,18,17,11,7,6],backgroundColor:[cGas,cNuc,cCoal,cWind,cSolar,cHydro],borderColor:'#fff',borderWidth:2}]},options:{maintainAspectRatio:false,plugins:{title:{display:true,text:'2025 generation by source (% of 4,430 TWh)',color:INK2},legend:{position:'bottom'}}}});
+let shareChart=new Chart(document.getElementById('chShareLine'),{type:'line',data:{labels:['1990','2000','2010','2016','2021','2023','2025'],datasets:[{label:'Coal',data:[52,52,45,30,23,16,17],borderColor:cCoal,tension:.3,pointRadius:2},{label:'Gas',data:[12,16,24,34,37,43,41],borderColor:cGas,tension:.3,pointRadius:2},{label:'Nuclear',data:[19,20,20,20,20,19,18],borderColor:cNuc,tension:.3,pointRadius:2},{label:'Renewables',data:[12,9,10,15,20,21,24],borderColor:cWind,tension:.3,pointRadius:2},{label:'Coal (forecast)',data:[null,null,null,null,null,null,null],borderColor:cCoal,borderDash:[6,4],tension:.3,pointRadius:0,hidden:true},{label:'Gas (forecast)',data:[null,null,null,null,null,null,null],borderColor:cGas,borderDash:[6,4],tension:.3,pointRadius:0,hidden:true},{label:'Nuclear (forecast)',data:[null,null,null,null,null,null,null],borderColor:cNuc,borderDash:[6,4],tension:.3,pointRadius:0,hidden:true},{label:'Renewables (forecast)',data:[null,null,null,null,null,null,null],borderColor:cWind,borderDash:[6,4],tension:.3,pointRadius:0,hidden:true}]},options:{maintainAspectRatio:false,plugins:{title:{display:true,text:'Share of generation % (1990–2025). Toggle to see forecast → 2050',color:INK2},legend:{labels:{filter:i=>!i.text.includes('forecast')}}},scales:{y:{grid:gridOpt,max:60,ticks:{callback:v=>v+'%'}},x:{grid:{display:false}}}}});
+let shareForecastOn=false;
+function toggleShareForecast(){
+  shareForecastOn=!shareForecastOn;
+  const btn=document.getElementById('shareToggle');
+  if(shareForecastOn){
+    shareChart.data.labels=['1990','2000','2010','2016','2021','2023','2025','2030E','2040E','2050E'];
+    shareChart.data.datasets[0].data=[52,52,45,30,23,16,17,null,null,null];
+    shareChart.data.datasets[1].data=[12,16,24,34,37,43,41,null,null,null];
+    shareChart.data.datasets[2].data=[19,20,20,20,20,19,18,null,null,null];
+    shareChart.data.datasets[3].data=[12,9,10,15,20,21,24,null,null,null];
+    shareChart.data.datasets[4].data=[null,null,null,null,null,null,17,12,7,3];shareChart.data.datasets[4].hidden=false;
+    shareChart.data.datasets[5].data=[null,null,null,null,null,null,41,38,39,40];shareChart.data.datasets[5].hidden=false;
+    shareChart.data.datasets[6].data=[null,null,null,null,null,null,18,17,15,12];shareChart.data.datasets[6].hidden=false;
+    shareChart.data.datasets[7].data=[null,null,null,null,null,null,24,33,39,45];shareChart.data.datasets[7].hidden=false;
+    shareChart.options.plugins.title.text='Share of generation % — history (solid) + AEO2026 forecast (dotted)';
+    btn.textContent='Hide forecast';btn.style.background='rgba(217,119,6,.1)';
+  } else {
+    shareChart.data.labels=['1990','2000','2010','2016','2021','2023','2025'];
+    shareChart.data.datasets[0].data=[52,52,45,30,23,16,17];
+    shareChart.data.datasets[1].data=[12,16,24,34,37,43,41];
+    shareChart.data.datasets[2].data=[19,20,20,20,20,19,18];
+    shareChart.data.datasets[3].data=[12,9,10,15,20,21,24];
+    [4,5,6,7].forEach(i=>{shareChart.data.datasets[i].hidden=true;shareChart.data.datasets[i].data=[null,null,null,null,null,null,null]});
+    shareChart.options.plugins.title.text='Share of generation % (1990–2025). Toggle to see forecast → 2050';
+    btn.textContent='Show forecast → 2050';btn.style.background='var(--panel)';
+  }
+  shareChart.update();
+}
+new Chart(document.getElementById('chAbsLine'),{type:'line',data:{labels:['2000','2005','2010','2015','2020','2024'],datasets:[{label:'Coal',data:[1966,2013,1847,1356,774,700],borderColor:cCoal,tension:.3,pointRadius:2},{label:'Gas',data:[601,761,988,1335,1624,1870],borderColor:cGas,tension:.3,pointRadius:2},{label:'Wind+Solar',data:[6,18,95,226,471,672],borderColor:cWind,tension:.3,pointRadius:2}]},options:{maintainAspectRatio:false,plugins:{title:{display:true,text:'Absolute TWh: coal→gas displacement',color:INK2}},scales:{y:{grid:gridOpt,title:{display:true,text:'TWh'}},x:{grid:{display:false}}}}});
+new Chart(document.getElementById('chGasPrice'),{type:'line',data:{datasets:[{label:'$/MMBtu',data:[{x:2019,y:2.56},{x:2020,y:2.03},{x:2021,y:3.89},{x:2022,y:6.45},{x:2023,y:2.54},{x:2024,y:2.19},{x:2025,y:3.57},{x:2026,y:3.34},{x:2027,y:3.55}],borderColor:cGas,pointRadius:3,pointBackgroundColor:cGas,tension:.3,segment:{borderDash:ctx=>ctx.p1.parsed.x>=2026?[6,4]:undefined}}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false},title:{display:true,text:'Henry Hub: US insulated from Iran (2026-27 dashed = forecast)',color:INK2}},scales:{y:{grid:gridOpt,title:{display:true,text:'$/MMBtu'}},x:{type:'linear',min:2019,max:2028,grid:{display:false},ticks:{stepSize:1,callback:v=>v}}}}});
+new Chart(document.getElementById('chLeadTime'),{type:'bar',data:{labels:['Distribution','Power tx','GSU tx'],datasets:[{label:'Pre-2022',data:[10,40,52],backgroundColor:cOther},{label:'2024-25',data:[156,128,144],backgroundColor:cStor}]},options:{maintainAspectRatio:false,plugins:{title:{display:true,text:'Transformer lead times: then vs now (weeks)',color:INK2}},scales:{y:{grid:gridOpt,title:{display:true,text:'Weeks'}},x:{grid:{display:false}}}}});
+new Chart(document.getElementById('chAdds'),{type:'bar',data:{labels:['Solar','Battery','Wind','Gas','Nuclear'],datasets:[{label:'2025',data:[27.2,15,9,5.7,0.06],backgroundColor:cOther},{label:'2026E',data:[43.4,24.3,11.8,5.7,0.06],backgroundColor:cGas}]},options:{maintainAspectRatio:false,plugins:{title:{display:true,text:'Capacity additions (GW)',color:INK2}},scales:{y:{grid:gridOpt,title:{display:true,text:'GW'}},x:{grid:{display:false}}}}});
+new Chart(document.getElementById('chNet'),{type:'bar',data:{labels:['Renewables*','Gas','Nuclear','Coal','Petroleum'],datasets:[{data:[55.8,5.7,0.06,-4.4,-0.6],backgroundColor:[cWind,cGas,cNuc,cCoal,'#6B3825']}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false},title:{display:true,text:'2025 net capacity change (GW)',color:INK2}},scales:{y:{grid:gridOpt},x:{grid:{display:false}}}}});
+new Chart(document.getElementById('chGenBySource'),{type:'bar',data:{labels:['2025','2027E','2030E','2040E','2050E'],datasets:[{label:'Gas',data:[41,39,38,39,40],backgroundColor:cGas},{label:'Nuclear',data:[18,18,17,15,12],backgroundColor:cNuc},{label:'Coal',data:[17,15,12,7,3],backgroundColor:cCoal},{label:'Wind+Solar',data:[18,21,26,33,40],backgroundColor:cWind},{label:'Hydro+Other',data:[6,7,7,6,5],backgroundColor:cHydro}]},options:{maintainAspectRatio:false,scales:{y:{stacked:true,grid:gridOpt,max:100,ticks:{callback:v=>v+'%'}},x:{stacked:true,grid:{display:false}}},plugins:{title:{display:true,text:'Generation mix to 2050 (%, stacked)',color:INK2}}}});
+new Chart(document.getElementById('chEVvsDC2'),{type:'line',data:{labels:['2023','2025','2030','2035','2050'],datasets:[{label:'Data Centers',data:[176,220,307,550,900],borderColor:PURPLE,tension:.3,pointRadius:4},{label:'EVs',data:[18,35,131,500,1800],borderColor:GREEN,tension:.3,pointRadius:4}]},options:{maintainAspectRatio:false,plugins:{title:{display:true,text:'EV vs DC electricity demand (TWh) — crossover ~2035',color:INK2}},scales:{y:{grid:gridOpt,title:{display:true,text:'TWh'}},x:{grid:{display:false}}}}});
+// Renewable internal breakdown: Solar vs Wind vs Hydro
+new Chart(document.getElementById('chRenBreakdown'),{type:'line',data:{labels:['2000','2010','2020','2025','2030E','2040E','2050E'],datasets:[{label:'Solar (utility+rooftop)',data:[0,2,90,389,750,1200,1500],borderColor:cSolar,tension:.3,pointRadius:3,fill:false},{label:'Wind (on+offshore)',data:[6,95,338,464,600,750,900],borderColor:cWind,tension:.3,pointRadius:3,fill:false},{label:'Hydro',data:[280,260,291,266,270,270,265],borderColor:cHydro,tension:.3,pointRadius:3,borderDash:[4,4],fill:false}]},options:{maintainAspectRatio:false,plugins:{title:{display:true,text:'Inside "Renewables": Solar drives everything; Wind slows; Hydro flat (TWh)',color:INK2}},scales:{y:{grid:gridOpt,title:{display:true,text:'TWh'}},x:{grid:{display:false}}}}});
+// LCOE comparison (Lazard 2025, unsubsidized midpoint $/MWh)
+new Chart(document.getElementById('chLCOE'),{type:'bar',data:{labels:['Solar PV','Onshore wind','Gas CC','Offshore wind','Coal','Nuclear new','Nuclear existing*','Gas peaker'],datasets:[{label:'LCOE low $/MWh',data:[38,37,48,72,71,141,29,149],backgroundColor:'rgba(37,99,235,.25)',borderColor:BLUE,borderWidth:1},{label:'LCOE high $/MWh',data:[217,86,109,140,173,220,33,251],backgroundColor:'rgba(198,40,40,.25)',borderColor:RED,borderWidth:1}]},options:{maintainAspectRatio:false,plugins:{title:{display:true,text:'LCOE by source, unsubsidized ($/MWh, Lazard 2025) — *Nuclear existing = marginal cost of depreciated plant',color:INK2}},scales:{y:{grid:gridOpt,title:{display:true,text:'$/MWh'}},x:{grid:{display:false}}}}});
+// ===== Dark mode: re-theme all Chart.js instances on toggle =====
+function applyChartTheme(dark){
+  if(!window.Chart)return;
+  var ink2=dark?'#9DB0CC':'#44546A',line=dark?'#27324B':'#E4E8F0';
+  Chart.defaults.color=ink2;
+  var insts=Chart.instances?Object.values(Chart.instances):[];
+  insts.forEach(function(ch){
+    try{
+      var p=ch.options.plugins||{};
+      if(p.title)p.title.color=ink2;
+      if(p.legend&&p.legend.labels)p.legend.labels.color=ink2;
+      var sc=ch.options.scales||{};
+      Object.keys(sc).forEach(function(k){
+        var ax=sc[k];if(!ax)return;
+        if(ax.grid&&('color'in ax.grid))ax.grid.color=line;
+        if(!ax.ticks)ax.ticks={};ax.ticks.color=ink2;
+        if(ax.title)ax.title.color=ink2;
+      });
+      ch.update('none');
+    }catch(e){}
+  });
+}
+function setTheme(dark){
+  document.documentElement.setAttribute('data-theme',dark?'dark':'light');
+  var b=document.getElementById('themeToggle');if(b)b.textContent=dark?'☀ Light':'🌙 Dark';
+  try{localStorage.setItem('eco-theme',dark?'dark':'light')}catch(e){}
+  applyChartTheme(dark);
+}
+function toggleTheme(){setTheme(document.documentElement.getAttribute('data-theme')!=='dark');}
+(function(){var dark=document.documentElement.getAttribute('data-theme')==='dark';var b=document.getElementById('themeToggle');if(b)b.textContent=dark?'☀ Light':'🌙 Dark';if(dark)applyChartTheme(true);})();
+</script></body></html>
